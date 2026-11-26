@@ -263,7 +263,7 @@ const KBS=[4,6,8,10,12,14,16,18,20,24,28,32],STEPS=[.5,1,1.25,1.5,2,2.5,5];
 const MACH={cinta:'Cinta',bici:'Bici',remom:'Remo'},ZONE={suave:'Suave · puedes hablar',medio:'Medio · frases cortas',fuerte:'Fuerte · casi sin hablar',tope:'A tope · sprint'};
 const LV=['Principiante','Intermedio','Avanzado'];
 const isRun=d=>!!(DAYS[d]&&DAYS[d].m);
-const dn=d=>!DAYS[d]?'Día '+d:DAYS[d].pg?DAYS[d].n+' · '+DAYS[d].bn:isRun(d)?MACH[DAYS[d].m]+' · '+DAYS[d].n:d.length===1?'Día '+d+' · '+DAYS[d].n:DAYS[d].n;
+const dn=d=>!DAYS[d]?'Día '+d:d==='D'||d==='D2'?DAYS[d].n:DAYS[d].pg?DAYS[d].n+' · '+DAYS[d].bn:isRun(d)?MACH[DAYS[d].m]+' · '+DAYS[d].n:d.length===1?'Día '+d+' · '+DAYS[d].n:DAYS[d].n;
 const _dc={};
 function DAY(d,l,dl,k){l=l||2;k=k||0;const key=[d,l,dl?1:0,k].join('|');if(_dc[key])return _dc[key];const D=DAYS[d];
  return _dc[key]={n:D.n,m:D.m,pg:D.pg,f:D.f,bn:D.bn,b:D.b.map(b=>{const x=Object.assign({},b);
@@ -272,6 +272,7 @@ function DAY(d,l,dl,k){l=l||2;k=k||0;const key=[d,l,dl?1:0,k].join('|');if(_dc[k
   if(b.rounds)x.rounds=b.rounds+2*(l-2);
   if(b.opts&&l===3&&b.advOpts)x.opts=b.advOpts.concat(b.opts);
   if(b.cap)x.cap=b.cap+4*(l-2);
+  if(b.movesL)x.moves=b.movesL[l];
   if(b.sf){x.segs=b.sf(l,k);x.desc=b.df(l,k)}
   return x})}}
 const CD=()=>DAY(C.day,C.lvl,C.dl,C.k);
@@ -450,7 +451,8 @@ Object.keys(PROG).forEach(l=>PROG[l].forEach((B,bi)=>{B.ids=B.days.map((D,di)=>{
  DAYS[id]={n:D.n,f:D.f,pg:1,lv:+l,bn:B.n,b};return id})}));
 /* días antiguos al formato nuevo [id,series,min,max,unidad] */
 Object.values(DAYS).forEach(D=>D.b.forEach(b=>['ex','adv'].forEach(k=>{if(b[k])b[k]=b[k].map(e=>e.length===4?[e[0],e[1],e[2],e[2],e[3]]:e)})));
-DAYS.D2={n:'Circuito cazador',b:[{n:'Calentamiento',m:5,items:CALS.completo},Object.assign({n:'Circuito'},CC.a),{n:'Transporte de carga',rest:60,ex:[['granjero',3,40,60,'s']]},CALMA(CALMAS.completo)]};
+DAYS.D.b.forEach(b=>{if(b.cap&&!b.movesL)b.movesL={1:CC.p.moves,2:b.moves,3:b.moves}});
+DAYS.D2={n:'Circuito cazador',b:[{n:'Calentamiento',m:5,items:CALS.completo},Object.assign({n:'Circuito'},CC.a,{movesL:{1:CC.p2.moves,2:CC.m2.moves,3:CC.a.moves}}),{n:'Transporte de carga',rest:60,ex:[['granjero',3,40,60,'s']]},CALMA(CALMAS.completo)]};
 /* carrera por nivel */
 const STG=[[1,2,6],[2,2,6],[3,2,5],[4,2,4],[5,2,4],[6,1,4],[8,2,3],[10,2,2],[12,2,2],[15,2,2],[20,2,1],[25,0,1],[30,0,1]];
 Object.assign(DAYS,{
@@ -513,7 +515,7 @@ Object.assign(FIG,{
 
 
 function info(s){if(DAYS[s.day]&&DAYS[s.day].pg)return{cat:'fuerza',int:3,focus:DAYS[s.day].f};
- if(s.day==='D2')return{cat:'circuito',int:3};
+ if(s.day==='D2'||s.day==='D')return{cat:'circuito',int:3};
  if(s.ext)return{cat:s.kind==='fuerza'?'fuerza':s.kind==='circuito'?'circuito':'cardio',int:s.int||2,focus:s.kind==='fuerza'?s.focus:null};
  if(s.day.length===1&&'ABC'.includes(s.day))return{cat:'fuerza',int:3,focus:s.day};
  if(s.day==='D')return{cat:'circuito',int:3};
@@ -535,9 +537,11 @@ function rec(){const ss=S.sessions;if(!ss.length)return{d:nextStr(),why:'Primera
  let why='Lo último: '+sl(l).replace('Por tu cuenta · ','')+(l.ext?' por tu cuenta':'')+', '+agoTxt(ago)+(l.ext?', '+INT[li.int].toLowerCase():'')+'. ';
  if(ago<=0)why='Hoy ya has entrenado, esto es para la próxima vez. '+why;
  if(ago>=3)return{d:fs,why:why+'Llevas '+ago+' días sin entrenar: vuelves con fuerza.'};
- if(li.cat==='cardio')return{d:fs,why:why+'Ahora toca fuerza'+(cur().dl?', en semana de descarga.':'.')};
+ if(li.cat==='cardio'||l.day==='D'||l.day==='D2')return{d:fs,why:why+'Ahora toca fuerza'+(cur().dl?', en semana de descarga.':'.')};
  const lc=ss.slice().reverse().find(s=>info(s).cat==='cardio'),hard2=ss.length>1&&info(ss[ss.length-2]).int>=3&&li.int>=3;
  const soft=hard2||(lc&&info(lc).int>=2);
+ if(!soft){const isC=s=>s.day==='D'||s.day==='D2'||(s.ext&&s.kind==='circuito');const hard=ss.filter(s=>{const i=info(s);return isC(s)||(i.cat==='cardio'&&i.int>=2)});const lc=hard.map(isC).lastIndexOf(true),since=hard.length-1-lc;
+  if(since>=2){const cd=lastUse('D')<=lastUse('D2')?'D':'D2';return{d:cd,why:why+'Hoy, en lugar de cardio intenso, toca circuito para variar la caza.'}}}
  const c=pickCardio(soft);if(!c)return{d:fs,why:why+'No tienes máquina de cardio marcada en Ajustes, así que sigue la fuerza.'};
  return{d:c,why:why+'Ahora toca cardio '+(soft?'suave, para recuperar.':'con intensidad.')}}
 function doc(){return '<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entreno en casa</title>'+FONT+'<style id="css">'+$('#css').textContent+'</style></head><body><div id="app"></div><div class="toast" id="toast" role="status"></div>\n<script id="data" type="application/json">'+JSON.stringify(S).replace(/</g,'\\u003c')+'</'+'script>\n<script id="main">'+$('#main').textContent+'</'+'script></body></html>'}
@@ -590,7 +594,7 @@ function bdesc(d,b,i,used){return b.items?b.items.join(' · '):b.ex?b.ex.map((e,
 function plan(d,dl){const u=new Set();return '<ol class="plan">'+DAY(d,S.lvl,dl,doneN(d)).b.map((b,i)=>`<li><b>${b.n}</b><span>${bdesc(d,b,i,u)}</span></li>`).join('')+'</ol>'}
 function nav(){return `<header class="top"><b style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 200 200" width="30" height="30" aria-hidden="true">${HUNTER}</svg>Sal de la cueva</b><nav class="tabs">${[['hoy','Inicio'],['ses','Sesión'],['hist','Historial'],['eq','Ajustes']].map(([v,l])=>`<button data-a="tab" data-v="${v}" ${view===v?'aria-current="page"':''} class="${v==='ses'&&C?'dot':''}">${l}</button>`).join('')}</nav></header>`}
 function hoy(){const rc=C?null:rec(),nd=C?C.day:rc.d,D=DAYS[nd],cards=Object.keys(MACH).filter(m=>S.eq[m]).map(m=>`<h3 style="font-size:21px;margin:16px 0 8px">${m==='cinta'?'Cinta de correr':m==='bici'?'Bici estática':'Máquina de remo'}</h3><div class="runs">${Object.keys(DAYS).filter(x=>DAYS[x].m===m&&lvOk(x)).map(x=>`<button class="rw" data-a="start" data-v="${x}"><b>${DAYS[x].n}</b><span>${bdesc(x,DAY(x,S.lvl,0,doneN(x)).b[0],0)}</span></button>`).join('')}</div>`).join('');
- return `<section class="hero"><div class="wrap"><div class="hg"><div><p class="k">${C?'Sesión en marcha':'Te propongo'}</p><h1>${isRun(nd)?MACH[D.m]:D.pg?D.n:'Día '+nd}<span>${isRun(nd)||!D.pg?D.n:D.bn+((C?C.dl:cur().id===nd&&cur().dl)?' · descarga':'')}</span></h1><p class="k" style="font-size:15px">Nivel ${LV[(C?C.lvl:S.lvl)-1].toLowerCase()}</p></div>${plate(nd)}</div>${C?`<button class="big" data-a="tab" data-v="ses">Seguir con la sesión</button>`:`<p style="margin:0 0 14px;color:#d6d3cc;font-size:15px">${rc.why}</p><button class="big" data-a="start" data-v="${nd}">Empezar</button><div class="row"><button class="ghost" data-a="tab" data-v="log" style="color:var(--chalk);border-color:#3a3d43">Apuntar un entreno hecho por tu cuenta</button></div>`}</div></section>
+ return `<section class="hero"><div class="wrap"><div class="hg"><div><p class="k">${C?'Sesión en marcha':'Te propongo'}</p><h1>${isRun(nd)?MACH[D.m]:D.pg?D.n:nd[0]==='D'?'Circuito':'Día '+nd}<span>${isRun(nd)||!D.pg?D.n:D.bn+((C?C.dl:cur().id===nd&&cur().dl)?' · descarga':'')}</span></h1><p class="k" style="font-size:15px">Nivel ${LV[(C?C.lvl:S.lvl)-1].toLowerCase()}</p></div>${plate(nd)}</div>${C?`<button class="big" data-a="tab" data-v="ses">Seguir con la sesión</button>`:`<p style="margin:0 0 14px;color:#d6d3cc;font-size:15px">${rc.why}</p><button class="big" data-a="start" data-v="${nd}">Empezar</button><div class="row"><button class="ghost" data-a="tab" data-v="log" style="color:var(--chalk);border-color:#3a3d43">Apuntar un entreno hecho por tu cuenta</button></div>`}</div></section>
  <div class="wrap"><h2>Lo que vas a hacer</h2>${(C?C.dl:cur().id===nd&&cur().dl)&&DAYS[nd].pg?'<p class="warn">Semana de descarga: una serie menos y un 20 % menos de peso. Recuperas para rendir más en el siguiente bloque.</p>':''}${plan(nd,C?C.dl:cur().id===nd&&cur().dl)}${C?'':progBox()+` <h2>Cardio</h2>${cards||`<p class="warn">Marca en Equipo la cinta, la bici o la máquina de remo para ver estos entrenos.</p>`}`}
  ${C?'':fullProg()}<p class="note">La app alterna fuerza y cardio según lo último que hayas hecho, también lo que apuntes por tu cuenta. Los días de fuerza van en orden: si un día no entrenas, al siguiente te toca el mismo. Cuando completas todas las series en lo alto del rango, te sube el peso sola.</p></div>`}
 function progBox(){const c=cur(),B=c.B,P=PROG[S.lvl],pct=Math.min(100,100*c.n/(B.len+B.dl));
