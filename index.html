@@ -546,8 +546,8 @@ Object.assign(FIG,{
 
 
 /* ===== VERSIÓN 2: Cazador, Mis entrenos, Marcas, Metcon, Carrera híbrida ===== */
-const VERSION='2.3';
-const NEWS=['Test de nivel con tablas para hombres y para mujeres. Elige la tuya en Marcas.','Al acabar el tiempo de un circuito, el reloj se para en 0:00 en lugar de seguir contando.','Circuitos propios con ejercicios de la lista: eliges cada ejercicio con sus repeticiones y su peso, y la app guarda tus pesos.','Nueva barra abajo: Hoy, Cazador, Mis entrenos, Marcas y Más.','Mis entrenos: crea tus propias tablas de fuerza, circuito o carrera, con tus series, pesos y descansos.','Marcas: tu RM, tus máximos y el test de nivel del 1 al 10.','Metcon y carrera híbrida dentro del Cazador.','Días de descanso: la app te avisa cuando toca recuperar.','Cada sesión con sus tres partes: salir de la cueva, cazar y volver a la cueva.'];
+const VERSION='2.4';
+const NEWS=['Días de descanso más claros: la app te avisa el día antes, te enseña lo que toca después y, si haces la movilidad, lo marca como hecho.','Test de nivel con tablas para hombres y para mujeres. Elige la tuya en Marcas.','Al acabar el tiempo de un circuito, el reloj se para en 0:00 en lugar de seguir contando.','Circuitos propios con ejercicios de la lista: eliges cada ejercicio con sus repeticiones y su peso, y la app guarda tus pesos.','Nueva barra abajo: Hoy, Cazador, Mis entrenos, Marcas y Más.','Mis entrenos: crea tus propias tablas de fuerza, circuito o carrera, con tus series, pesos y descansos.','Marcas: tu RM, tus máximos y el test de nivel del 1 al 10.','Metcon y carrera híbrida dentro del Cazador.','Días de descanso: la app te avisa cuando toca recuperar.','Cada sesión con sus tres partes: salir de la cueva, cazar y volver a la cueva.'];
 let ED=null,SR=null,RME=null,TS={vals:{}},restOk=null;
 const GH='color:var(--chalk);border-color:#3a3d43';
 const BN=n=>({'Calentamiento':'Salir de la cueva','Vuelta a la calma':'Volver a la cueva'})[n]||n;
@@ -634,11 +634,11 @@ function lvlLine(){const T=lastTest();return 'Programa '+LV[(C?C.lvl:S.lvl)-1].t
 function seenV(){try{return localStorage.getItem('sdlc_v')}catch(e){return VERSION}}
 function newsCard(){if(seenV()===VERSION)return '';if(!S.sessions.length){try{localStorage.setItem('sdlc_v',VERSION)}catch(e){}return ''}
  return `<div class="card tcard" style="margin-top:16px"><p class="k2">Novedades · versión ${VERSION}</p><ul class="news">${NEWS.map(n=>`<li>${n}</li>`).join('')}</ul><button class="big" data-a="newsok">Entendido</button></div>`}
-function restCheck(ss){if(!ss.length)return null;const key=t=>new Date(t).toDateString(),days=new Set(ss.map(s=>key(s.id)));if(days.has(key(Date.now())))return null;
- const ms=[2,3,4][S.lvl-1]||3,mw=[4,5,6][S.lvl-1]||5;let streak=0;for(let i=1;i<=ms;i++){if(days.has(key(Date.now()-i*864e5)))streak++;else break}
+function restCheck(ss,now){now=now||Date.now();if(!ss.length)return null;const key=t=>new Date(t).toDateString(),days=new Set(ss.map(s=>key(s.id)));if(days.has(key(now)))return null;
+ const ms=[2,3,4][S.lvl-1]||3,mw=[4,5,6][S.lvl-1]||5;let streak=0;for(let i=1;i<=ms;i++){if(days.has(key(now-i*864e5)))streak++;else break}
  if(streak>=ms)return 'Llevas '+streak+' días seguidos entrenando. El músculo crece descansando, no entrenando.';
- let wk=0;for(let i=1;i<=6;i++)if(days.has(key(Date.now()-i*864e5)))wk++;
- if(wk>=mw)return 'Ya llevas '+wk+' días de entreno esta semana. Hoy toca recuperar.';
+ let wk=0;for(let i=1;i<=6;i++)if(days.has(key(now-i*864e5)))wk++;
+ if(wk>=mw)return 'Ya llevas '+wk+' días de entreno en los últimos 7. Toca recuperar.';
  return null}
 function heroTitle(nd,dl){const D=DAYS[nd];if(isRun(nd))return[MACH[D.m],D.n];if(D.pg)return[D.n,D.bn+(dl?' · descarga':'')];if(D.cu)return[D.n,'Mi entreno · '+TYPE[D.ct].toLowerCase()];if(nd==='D'||nd==='D2')return['Circuito',D.n];if(nd[0]==='W')return['Metcon',D.n];if(nd[0]==='H')return['Carrera híbrida',D.n];if(nd==='MOV')return['Movilidad',D.n];return['Día '+nd,D.n]}
 function myBox(){const L=S.my||[];if(!L.length)return '';return `<h2>Mis entrenos</h2><div class="runs">${L.slice(0,3).map(w=>`<button class="rw" data-a="start" data-v="${w.id}"><b>${esc(w.n)}</b><span>${TYPE[w.type]} · ${esc(wSum(w))}</span></button>`).join('')}</div>${L.length>3?'<div class="row"><button class="ghost" data-a="tab" data-v="mis">Ver todos</button></div>':''}`}
@@ -711,7 +711,7 @@ function pickCardio(soft){const ms=Object.keys(MACH).filter(m=>S.eq[m]);if(!ms.l
  const used=m=>Math.max(0,...Object.keys(DAYS).filter(x=>DAYS[x].m===m).map(lastUse));
  const m=ms.slice().sort((a,b)=>used(a)-used(b))[0];
  return Object.keys(DAYS).filter(x=>DAYS[x].m===m&&lvOk(x)&&(soft?CINT[x]===1:CINT[x]>1)).sort((a,b)=>lastUse(a)-lastUse(b))[0]}
-function rec(){const ss=S.sessions.filter(s=>info(s).cat!=='mov'),r=rec0(ss),rs=restCheck(ss);if(rs){r.rest=true;r.restWhy=rs}return r}
+function rec(){const ss=S.sessions.filter(s=>info(s).cat!=='mov'),r=rec0(ss),rs=restCheck(ss);if(rs){r.rest=true;r.restWhy=rs}else if(ss.length&&new Date(ss[ss.length-1].id).toDateString()===new Date().toDateString()&&restCheck(ss.concat([]),Date.now()+864e5)){r.tmRest=true;r.why='Mañana toca descanso: te has ganado un día en la cueva. Esto es para cuando vuelvas. '+r.why.replace('Hoy ya has entrenado, esto es para la próxima vez. ','')}return r}
 function rec0(ss){if(!ss.length)return{d:nextStr(),why:'Primera sesión: empiezas tu programa de fuerza.'};
  const l=ss[ss.length-1],li=info(l),ago=daysAgo(l.id),fs=nextStr();
  let why='Lo último: '+sl(l).replace('Por tu cuenta · ','')+(l.ext?' por tu cuenta':'')+', '+agoTxt(ago)+(l.ext?', '+INT[li.int].toLowerCase():'')+'. ';
@@ -778,9 +778,9 @@ function plan(d,dl){const u=new Set();return '<ol class="plan">'+DAY(d,S.lvl,dl,
 function nav(){const tabs=[['hoy','Hoy'],['caz','Cazador'],['mis','Mis entrenos'],['mar','Marcas'],['mas','Más']],act=TABOF[view]||view;
  return `<header class="top"><b style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 200 200" width="30" height="30" aria-hidden="true">${HUNTER}</svg>Sal de la cueva</b>${C&&view!=='ses'?`<button class="ghost" data-a="tab" data-v="ses" style="${GH};min-height:38px;padding:4px 12px">Sesión en marcha</button>`:''}</header><nav class="bnav" aria-label="Secciones">${tabs.map(([v,l])=>`<button data-a="tab" data-v="${v}" ${act===v?'aria-current="page"':''}>${ICONS[v]}<span>${l}</span></button>`).join('')}</nav>`}
 function hoy(){const rc=C?null:rec(),nd=C?C.day:rc.d,D=DAYS[nd],dl=C?C.dl:(cur().id===nd&&cur().dl),[h1,h2]=heroTitle(nd,dl);
- const restNow=rc&&rc.rest&&restOk!==new Date().toDateString();
- if(restNow)return `<section class="hero"><div class="wrap"><div class="hg"><div><p class="k">Hoy toca</p><h1>Descanso<span>Quédate en la cueva</span></h1><p class="k" style="font-size:15px">${lvlLine()}</p></div>${plate(nd)}</div><p style="margin:0 0 14px;color:#d6d3cc;font-size:15px">${rc.restWhy} Camina 30-45 minutos o haz la movilidad de 10 minutos.</p><button class="big" data-a="start" data-v="MOV">Movilidad de 10 minutos</button><div class="row"><button class="ghost" data-a="force" style="${GH}">Entrenar igualmente</button><button class="ghost" data-a="tab" data-v="log" style="${GH}">Apuntar entreno</button></div></div></section><div class="wrap">${newsCard()}${testPrompt()}${myBox()}</div>`;
- return `<section class="hero"><div class="wrap"><div class="hg"><div><p class="k">${C?'Sesión en marcha':'Te propongo'}</p><h1>${esc(h1)}<span>${esc(h2)}</span></h1><p class="k" style="font-size:15px">${lvlLine()}</p></div>${plate(nd)}</div>${C?`<button class="big" data-a="tab" data-v="ses">Seguir con la sesión</button>`:`<p style="margin:0 0 14px;color:#d6d3cc;font-size:15px">${rc.why}</p><button class="big" data-a="start" data-v="${nd}">Empezar</button><div class="row"><button class="ghost" data-a="tab" data-v="log" style="${GH}">Apuntar un entreno hecho por tu cuenta</button></div>`}</div></section>
+ const restNow=rc&&rc.rest&&S.restOk!==new Date().toDateString(),movHoy=S.sessions.some(s=>s.day==='MOV'&&new Date(s.id).toDateString()===new Date().toDateString());
+ if(restNow)return `<section class="hero"><div class="wrap"><div class="hg"><div><p class="k">Hoy toca</p><h1>${movHoy?'Descanso hecho':'Descanso'}<span>Quédate en la cueva</span></h1><p class="k" style="font-size:15px">${lvlLine()}</p></div>${plate(nd)}</div><p style="margin:0 0 14px;color:#d6d3cc;font-size:15px">${movHoy?'Ya has hecho la movilidad. Hoy no hace falta más: mañana vuelves a cazar con ganas.':rc.restWhy+' Camina 30-45 minutos o haz la movilidad de 10 minutos.'}</p>${movHoy?'':'<button class="big" data-a="start" data-v="MOV">Movilidad de 10 minutos</button>'}<div class="row"><button class="ghost" data-a="force" style="${GH}">Entrenar igualmente</button><button class="ghost" data-a="tab" data-v="log" style="${GH}">Apuntar entreno</button></div></div></section><div class="wrap">${newsCard()}<h2>Mañana te toca: ${esc(heroTitle(nd,dl).join(' · '))}</h2>${plan(nd,dl)}<p class="note">Si aun así quieres entrenar hoy, pulsa «Entrenar igualmente» y la app te pondrá esta sesión.</p>${testPrompt()}${myBox()}</div>`;
+ return `<section class="hero"><div class="wrap"><div class="hg"><div><p class="k">${C?'Sesión en marcha':rc.tmRest?'Después del descanso':'Te propongo'}</p><h1>${esc(h1)}<span>${esc(h2)}</span></h1><p class="k" style="font-size:15px">${lvlLine()}</p></div>${plate(nd)}</div>${C?`<button class="big" data-a="tab" data-v="ses">Seguir con la sesión</button>`:`<p style="margin:0 0 14px;color:#d6d3cc;font-size:15px">${rc.why}</p><button class="big" data-a="start" data-v="${nd}">Empezar</button><div class="row"><button class="ghost" data-a="tab" data-v="log" style="${GH}">Apuntar un entreno hecho por tu cuenta</button></div>`}</div></section>
  <div class="wrap">${C?'':newsCard()+testPrompt()}<h2>Lo que vas a hacer</h2>${dl&&D.pg?'<p class="warn">Semana de descarga: una serie menos y un 20 % menos de peso. Recuperas para rendir más en el siguiente bloque.</p>':''}${plan(nd,dl)}${C?'':myBox()}
  <p class="note">La app alterna fuerza, carrera y circuitos según lo último que hayas hecho, también lo que apuntes por tu cuenta, y te avisa cuando toca descansar. Si un día no entrenas, al siguiente te toca lo mismo.</p></div>`}
 function progBox(){const c=cur(),B=c.B,P=PROG[S.lvl],pct=Math.min(100,100*c.n/(B.len+B.dl));
@@ -859,7 +859,7 @@ function render(){if(!S.lvl){$('#app').innerHTML=startView();return}const V={hoy
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t)return;beep(1,.01);
  const a=t.dataset.a,k=t.dataset.k,n=+t.dataset.n,v=t.dataset.v,d=+t.dataset.d;if(a!=='cancel'&&a!=='del')arm=null;
  if(a==='tab'){view=v;if(v==='test'&&!TS.vals)TS={vals:{}};if(v==='test')TS.res=null;render();scrollTo(0,0)}
- else if(a==='force'){restOk=new Date().toDateString();render()}
+ else if(a==='force'){S.restOk=new Date().toDateString();render();save('Vale, a cazar')}
  else if(a==='newsok'){try{localStorage.setItem('sdlc_v',VERSION)}catch(x){}render()}
  else if(a==='mynew'){ED=newW('fuerza');SR=null;view='edit';render();scrollTo(0,0)}
  else if(a==='myedit'){ED=JSON.parse(JSON.stringify(S.my.find(w=>w.id===v)));SR=null;view='edit';render();scrollTo(0,0)}
