@@ -237,6 +237,10 @@ h2{font-size:22px;font-weight:700;margin:30px 0 10px}
 @media(max-width:520px){.stats b{font-size:26px}}
 .lapn small{font:500 15px var(--sys)!important;letter-spacing:0!important}.iv .ph{font-weight:600;font-size:16px}
 .wrapr{gap:8px}.wrapr .ghost,.wrapr .go2{padding:8px 12px;font-size:15px}
+.rmrow{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n btn" "v btn";column-gap:12px;row-gap:2px;align-items:center;padding:12px 0}
+.rmrow>div:first-child{grid-area:n}.rmrow>.rmv{grid-area:v;text-align:left}.rmrow>button{grid-area:btn}
+.rmrow b{font-size:17px}.rmv b{font-size:17px!important;font-weight:600;color:var(--red)}.rmv small{display:inline!important;margin-left:0}.rmv b+small{margin-left:6px}
+.rmrow>div:first-child small{display:inline;margin-left:6px}
 </style></head><body><div id="app"></div><div class="toast" id="toast" role="status"></div>
 <script id="data" type="application/json">{"sessions":[],"swaps":{}}</script>
 <script id="main">{
