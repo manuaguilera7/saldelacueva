@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sal de la cueva</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192-v2.png"><link rel="apple-touch-icon" href="apple-touch-icon-v2.png"><meta name="theme-color" content="#18191c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sal de la cueva"><meta name="description" content="La app de entrenamiento del libro Sal de la cueva."><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"><style id="css">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sal de la cueva</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192-v2.png"><link rel="apple-touch-icon" href="apple-touch-icon-v2.png"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sal de la cueva"><meta name="description" content="La app de entrenamiento del libro Sal de la cueva."><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"><style id="css">
 /* VOICE: directo, de garaje, sin adornos
    IDEA: la pizarra de un box con discos de colores
    PICTURE: un disco bumper rojo con la letra del día
@@ -156,6 +156,87 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-of
 .cxc{margin-top:10px}.cxrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.cxrow:last-child{border-bottom:0}.cxrow .fig{width:60px;height:50px}.cxn{flex:1}.cxn b{font-weight:600;font-size:15px}.cxrow .step{width:150px;flex:none}.cxg{color:var(--mute);font-size:14px}
 @media(max-width:520px){.fig{width:72px;height:60px}.hg{grid-template-columns:minmax(0,1fr) 116px;gap:12px}.set{grid-template-columns:16px minmax(0,1.3fr) minmax(0,1fr) 46px;gap:6px}.step button{width:34px}.stats b{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.toast,.rest .bar{transition:none}}
+/* ===== Estilo Apple: sistema, listas agrupadas, más aire ===== */
+:root{--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--mute:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--line:light-dark(rgba(60,60,67,.2),rgba(84,84,88,.55));--soft:light-dark(#f2f2f7,#2c2c2e);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--rubber:#1c1c1e;--sys:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;--sysd:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter Display','Inter',system-ui,sans-serif}
+body{font:17px/1.42 var(--sys);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;background:var(--bg)}
+h2,h3,.plan b,.rw b,.ex h3,.rmv b,.pts,.set>b,.top b,.sub h1{font-family:var(--sysd)!important;letter-spacing:-.02em}
+/* carácter de la cueva: letra condensada solo en títulos grandes y números */
+.hero h1,.vt,.clock,.lapn,.big,.lvbig,.stats b,.rest .t,.ivb .lap,.sub .el,.pace{font-family:'Barlow Condensed',var(--sysd)!important;letter-spacing:0!important}
+.hero h1{font-size:44px;font-weight:700;line-height:1}.hero h1 span{font-family:var(--sysd);letter-spacing:-.02em;margin-top:6px}
+.vt{font-size:42px}.big{font:700 22px 'Barlow Condensed',var(--sysd)!important;letter-spacing:.01em!important}
+.ivb .lap{font:700 24px 'Barlow Condensed',var(--sysd)!important}.clock{font-weight:700!important}.lvbig{font-size:72px}.lvbig span{font-family:var(--sysd)}
+.top{background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--ink);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);position:sticky;top:0;z-index:7;padding:10px max(5vw,16px) 8px;border-bottom:.5px solid var(--line)}
+.top b{font:600 17px var(--sysd)!important;gap:8px!important}.top svg{width:26px;height:26px}
+.hero{background:var(--bg);color:var(--ink);padding:14px 0 6px}
+.hg{grid-template-columns:minmax(0,1fr) 92px!important;gap:14px!important;margin-bottom:14px}
+.k{color:var(--mute);font-weight:500;font-size:15px}
+.hero .k[style]{font-size:14px!important}
+h1{font-size:34px;font-weight:700;line-height:1.1;margin:2px 0 8px}
+h1 span{font-size:20px;color:var(--mute);font-weight:600;margin-top:2px}
+.hero p[style]{color:var(--mute)!important;font-size:15px!important}
+.big{border-radius:14px;min-height:54px;padding:12px 20px}
+h2{font-size:22px;font-weight:700;margin:30px 0 10px}
+.wrap{padding:0 max(5vw,16px)}
+.card,.ex,.ses,.pr,.stats div,.rw,.plan li,.lvcard,.tcard{border:0!important}
+.card,.ex{border-radius:14px;background:var(--card)}
+.ex{padding:16px}
+.ex h3{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.plan{background:var(--card);border-radius:14px;gap:0;overflow:hidden}
+.plan li{background:none;border-radius:0;padding:12px 16px;position:relative}
+.plan li+li::before,.runs .rw+.rw::before{content:'';position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
+.plan b{font:600 17px var(--sysd)!important;letter-spacing:-.02em}
+.plan span{font-size:15px}
+.runs{gap:0;background:var(--card);border-radius:14px;overflow:hidden}
+.rw{background:none;border-radius:0;padding:12px 34px 12px 16px;position:relative}
+.rw::after{content:'›';position:absolute;right:14px;top:50%;transform:translateY(-52%);font-size:24px;color:var(--mute);font-weight:300}
+.rw b{font:600 17px var(--sysd)!important}
+.rw span{font-size:15px}
+.chips{gap:6px}
+.chip{border:0;background:var(--fill);border-radius:10px;padding:8px 14px;min-height:38px;font-weight:500;font-size:15px}
+.chip.on{background:var(--red);color:#fff}
+.chip.sm{min-height:34px;padding:6px 12px}
+.ghost{border:0!important;background:var(--fill)!important;color:var(--red)!important;border-radius:12px;font-weight:600;font-size:16px}
+.hero .ghost{background:var(--fill)!important}
+.warn{font-size:15px}
+.k2{text-transform:none;letter-spacing:-.01em;font:600 15px var(--sys)!important}
+.tcard{padding:16px!important;border-radius:14px}
+.stage{font:600 13px var(--sys)!important;letter-spacing:.02em;color:var(--mute);margin:30px 0 -16px 4px}
+.blk>h2{font-size:22px}.blk>h2 small{font:400 15px var(--sys)!important}
+.set>b{font-size:17px!important;font-weight:600}
+.step{border:0;background:var(--fill);border-radius:10px;height:44px}
+.step button{background:none;color:var(--red);font-size:24px;font-weight:400}
+.step span{font-size:16px}
+.ok{border:0;background:var(--fill);border-radius:22px;height:44px;font-size:20px}
+.chk{border-bottom:.5px solid var(--line);font-size:16px}
+.chk i{border-radius:50%;width:24px;height:24px;border:1.5px solid var(--mute)}
+.iv{background:#1c1c1e;border-radius:18px;padding:22px 18px}
+:root[data-theme=dark] .iv,:root:not([data-theme=light]) .iv{background:light-dark(#1c1c1e,#1c1c1e)}
+.clock{font-weight:600!important;letter-spacing:-.03em!important}
+.lapn{font-weight:700!important}
+.ivb button{border-radius:14px;background:#2c2c2e;font-weight:600}
+.mvl{color:rgba(235,235,245,.75)}
+.stats{gap:10px}.stats div{border-radius:14px;padding:14px}.stats b{font-size:34px;font-weight:700}
+.pr,.ses{border-radius:14px}
+.ses h3,.pr h3{font-size:17px;font-weight:600}
+.fig{background:var(--soft);border-radius:12px}
+.tin,.sel,textarea{border:0!important;background:var(--fill)!important;border-radius:12px;font-family:var(--sys)!important}
+.vt{font-weight:700;margin:14px 0 10px;line-height:1.05}
+.lvbig{font-weight:700!important}.lvbig span{font-size:28px;font-weight:600}
+.lvbar i{height:8px;border-radius:4px}
+.pbar{height:5px;border-radius:3px}
+.rmv b{font-size:20px!important;font-weight:600}
+.pts{font-size:20px!important}
+.bnav{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+.bnav button{color:var(--mute);font:500 11px var(--sys)!important;gap:3px}
+.bnav button[aria-current=page],.bnav button[aria-current=page] svg{color:var(--red)}
+.bnav svg{width:25px;height:25px;stroke-width:1.7}
+.rest{background:color-mix(in srgb,#1c1c1e 92%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:18px;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom))}
+.rest button{border-radius:12px;background:#3a3a3c}
+.go2{border-radius:12px;font-weight:600}
+.note{font-size:13px}
+@media(max-width:520px){.stats b{font-size:26px}}
+.lapn small{font:500 15px var(--sys)!important;letter-spacing:0!important}.iv .ph{font-weight:600;font-size:16px}
+.wrapr{gap:8px}.wrapr .ghost,.wrapr .go2{padding:8px 12px;font-size:15px}
 </style></head><body><div id="app"></div><div class="toast" id="toast" role="status"></div>
 <script id="data" type="application/json">{"sessions":[],"swaps":{}}</script>
 <script id="main">{
@@ -546,8 +627,8 @@ Object.assign(FIG,{
 
 
 /* ===== VERSIÓN 2: Cazador, Mis entrenos, Marcas, Metcon, Carrera híbrida ===== */
-const VERSION='2.5';
-const NEWS=['En Hoy ves en qué bloque estás, qué sesión llevas y cuántas semanas faltan para cambiar de entrenos.','Al acabar los 3 bloques, el programa empieza otra vuelta con otras variantes de los ejercicios.','Días de descanso más claros: la app te avisa el día antes, te enseña lo que toca después y, si haces la movilidad, lo marca como hecho.','Test de nivel con tablas para hombres y para mujeres. Elige la tuya en Marcas.','Al acabar el tiempo de un circuito, el reloj se para en 0:00 en lugar de seguir contando.','Circuitos propios con ejercicios de la lista: eliges cada ejercicio con sus repeticiones y su peso, y la app guarda tus pesos.','Nueva barra abajo: Hoy, Cazador, Mis entrenos, Marcas y Más.','Mis entrenos: crea tus propias tablas de fuerza, circuito o carrera, con tus series, pesos y descansos.','Marcas: tu RM, tus máximos y el test de nivel del 1 al 10.','Metcon y carrera híbrida dentro del Cazador.','Días de descanso: la app te avisa cuando toca recuperar.','Cada sesión con sus tres partes: salir de la cueva, cazar y volver a la cueva.'];
+const VERSION='2.6';
+const NEWS=['Nuevo aspecto: más limpio y fácil de leer, al estilo del iPhone, con la letra de la cueva en los títulos y los números.','En Hoy ves en qué bloque estás, qué sesión llevas y cuántas semanas faltan para cambiar de entrenos.','Al acabar los 3 bloques, el programa empieza otra vuelta con otras variantes de los ejercicios.','Días de descanso más claros: la app te avisa el día antes, te enseña lo que toca después y, si haces la movilidad, lo marca como hecho.','Test de nivel con tablas para hombres y para mujeres. Elige la tuya en Marcas.','Al acabar el tiempo de un circuito, el reloj se para en 0:00 en lugar de seguir contando.','Circuitos propios con ejercicios de la lista: eliges cada ejercicio con sus repeticiones y su peso, y la app guarda tus pesos.','Nueva barra abajo: Hoy, Cazador, Mis entrenos, Marcas y Más.','Mis entrenos: crea tus propias tablas de fuerza, circuito o carrera, con tus series, pesos y descansos.','Marcas: tu RM, tus máximos y el test de nivel del 1 al 10.','Metcon y carrera híbrida dentro del Cazador.','Días de descanso: la app te avisa cuando toca recuperar.','Cada sesión con sus tres partes: salir de la cueva, cazar y volver a la cueva.'];
 let ED=null,SR=null,RME=null,TS={vals:{}},restOk=null;
 const GH='color:var(--chalk);border-color:#3a3d43';
 const BN=n=>({'Calentamiento':'Salir de la cueva','Vuelta a la calma':'Volver a la cueva'})[n]||n;
